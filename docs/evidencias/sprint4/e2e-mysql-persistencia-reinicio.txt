@@ -1,0 +1,11 @@
+PASS Persistence: operator can sign in after restart
+PASS Persistence: driver can sign in after restart
+PASS Persistence: facility and spots kept
+PASS Persistence: reservation kept as COMPLETED
+PASS Persistence: vehicle kept
+PASS Persistence: access movements kept (entry, rejected entry, exit)
+PASS Persistence: report kept
+PASS Persistence: notifications kept (one READ)
+PASS Persistence: alerts kept
+
+9/9 checks passed

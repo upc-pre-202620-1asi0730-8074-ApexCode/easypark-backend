@@ -1,5 +1,6 @@
 using System.Text.Json;
 using EasyPark.Platform.Shared.Domain.Model.Exceptions;
+using EasyPark.Platform.Shared.Infrastructure.Interfaces.ASP.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +8,8 @@ namespace EasyPark.Platform.Shared.Infrastructure.Interfaces.ASP.Middleware;
 
 /// <summary>
 ///     Converts exceptions into RFC 7807 <c>application/problem+json</c> responses with an extra
-///     <c>code</c> field. Stack traces are never returned to the client.
+///     <c>code</c> field. Title and detail are written in the language requested with <c>Accept-Language</c>
+///     (en/es). Stack traces are never returned to the client.
 /// </summary>
 public class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorHandlingMiddleware> logger)
 {
@@ -72,39 +74,28 @@ public class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorHandling
                || message.Contains("UNIQUE constraint failed", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static async Task WriteProblemAsync(HttpContext context, int statusCode, string code, string detail)
+    /// <summary>Writes a localized problem response (also used by authentication and model validation).</summary>
+    public static async Task WriteProblemAsync(HttpContext context, int statusCode, string code, string detail)
     {
         if (context.Response.HasStarted) return;
 
         // Headers are not cleared on purpose: the CORS headers already added must be kept so that the
         // browser lets the Web Application read the error.
+        var language = context.GetLanguage();
         context.Response.StatusCode = statusCode;
         context.Response.ContentType = "application/problem+json";
+        context.Response.Headers.ContentLanguage = language;
 
         var problem = new ProblemDetails
         {
             Status = statusCode,
-            Title = ReasonPhrase(statusCode),
-            Detail = detail,
+            Title = ApiLocalizer.Title(statusCode, language),
+            Detail = ApiLocalizer.Translate(detail, language),
             Instance = context.Request.Path
         };
         problem.Extensions["code"] = code;
         problem.Extensions["traceId"] = context.TraceIdentifier;
 
         await context.Response.WriteAsync(JsonSerializer.Serialize(problem, SerializerOptions));
-    }
-
-    private static string ReasonPhrase(int statusCode)
-    {
-        return statusCode switch
-        {
-            400 => "Bad Request",
-            401 => "Unauthorized",
-            403 => "Forbidden",
-            404 => "Not Found",
-            409 => "Conflict",
-            422 => "Unprocessable Entity",
-            _ => "Internal Server Error"
-        };
     }
 }

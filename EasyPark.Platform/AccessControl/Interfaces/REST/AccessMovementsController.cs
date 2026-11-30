@@ -22,6 +22,7 @@ public class AccessMovementsController(
     IAccessControlCommandService accessControlCommandService,
     IAccessControlQueryService accessControlQueryService) : ControllerBase
 {
+    /// <summary>Lists the entries and exits of the operator's facilities (optionally of one facility), newest first.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<AccessMovementResource>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMovements([FromQuery] int? parkingFacilityId,
@@ -32,6 +33,7 @@ public class AccessMovementsController(
         return Ok(movements.Select(movement => AccessMovementResourceAssembler.ToResourceFromEntity(movement)));
     }
 
+    /// <summary>Returns one movement of the operator's facilities. 404 when it does not exist or belongs to another operator.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(AccessMovementResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

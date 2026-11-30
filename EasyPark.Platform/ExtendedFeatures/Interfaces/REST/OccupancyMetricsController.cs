@@ -18,6 +18,7 @@ public record OccupancyMetricInput(int ParkingFacilityId);
 [ApiController, Authorize(Roles = ClaimsPrincipalExtensions.OperatorRoles), Route("api/v1/occupancy-metrics"), Tags("Analytics and Reporting")]
 public sealed class OccupancyMetricsController(AppDbContext db, ExtendedAccess access) : ControllerBase
 {
+    /// <summary>Lists the occupancy snapshots of the operator's facilities, newest first.</summary>
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? parkingFacilityId, CancellationToken ct)
     {
@@ -25,12 +26,14 @@ public sealed class OccupancyMetricsController(AppDbContext db, ExtendedAccess a
         return Ok(await db.Set<OccupancyMetric>().AsNoTracking().Where(x => owned.Contains(x.ParkingFacilityId) &&
             (!parkingFacilityId.HasValue || parkingFacilityId == x.ParkingFacilityId)).OrderByDescending(x => x.MeasuredAt).ToListAsync(ct));
     }
+    /// <summary>Returns one occupancy snapshot.</summary>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Get(int id, CancellationToken ct)
     {
         var row = ExtendedAccess.Existing(await db.Set<OccupancyMetric>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct), "Metric");
         await access.AssertFacilityAsync(row.ParkingFacilityId, User.GetUserAccountId(), ct); return Ok(row);
     }
+    /// <summary>Takes a snapshot calculated from the real MySQL data: spots by status, occupancy %, entries/exits, average stay and revenue of the last hour.</summary>
     [HttpPost]
     public async Task<IActionResult> Create(OccupancyMetricInput input, CancellationToken ct)
     {
@@ -39,6 +42,7 @@ public sealed class OccupancyMetricsController(AppDbContext db, ExtendedAccess a
         await Recalculate(row, ct); db.Set<OccupancyMetric>().Add(row); await db.SaveChangesAsync(ct);
         return CreatedAtAction(nameof(Get), new { id = row.Id }, row);
     }
+    /// <summary>Recalculates an existing snapshot from the current data.</summary>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, OccupancyMetricInput input, CancellationToken ct)
     {

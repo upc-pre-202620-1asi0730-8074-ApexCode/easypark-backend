@@ -13,20 +13,21 @@
     </PropertyGroup>
 
     <!--
-        Versiones alineadas con el proyecto de referencia FruitLogix (net10.0, EF Core 10.0.7,
-        MySql.EntityFrameworkCore 10.0.7, JwtBearer 10.0.0, Swashbuckle 10.1.0).
-        BCrypt.Net-Next se fija en 4.0.3, versión estable ampliamente publicada.
+        Sprint 4: dependencias actualizadas dentro de la línea .NET 10 (parches de seguridad) y revisadas con
+        "dotnet list package (vulnerable, include transitive)" (ver docs/SECURITY-DEPENDENCIES.md).
     -->
     <ItemGroup>
-        <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.7" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.7">
+        <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.7" />
-        <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.0" />
+        <PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.12" />
+        <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+        <!-- Pinned above the transitive 2.3.0 (GHSA-v5pm-xwqc-g5wc, high). -->
+        <PackageReference Include="Microsoft.OpenApi" Version="2.13.1" />
     </ItemGroup>
 
     <ItemGroup>

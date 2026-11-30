@@ -13,6 +13,10 @@ public static class ExtendedFeaturesSeeder
         {
             ("RESERVATION_CONFIRMED", "es", "Reserva confirmada", "Tu reserva ha sido confirmada."),
             ("RESERVATION_CONFIRMED", "en", "Reservation confirmed", "Your reservation has been confirmed."),
+            ("RESERVATION_CANCELLED", "es", "Reserva cancelada", "Tu reserva fue cancelada y el espacio quedó libre."),
+            ("RESERVATION_CANCELLED", "en", "Reservation cancelled", "Your reservation was cancelled and the spot was released."),
+            ("RESERVATION_EXPIRED", "es", "Reserva vencida", "Tu reserva venció porque no se registró el ingreso a tiempo."),
+            ("RESERVATION_EXPIRED", "en", "Reservation expired", "Your reservation expired because no entry was registered in time."),
             ("RESERVATION_REMINDER", "es", "Recordatorio de reserva", "Tu reserva comienza pronto."),
             ("RESERVATION_REMINDER", "en", "Reservation reminder", "Your reservation starts soon."),
             ("TIME_REMAINING", "es", "Tiempo restante", "Tu permanencia está por finalizar."),

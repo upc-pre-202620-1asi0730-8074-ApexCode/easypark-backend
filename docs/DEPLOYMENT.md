@@ -2,31 +2,60 @@
 
 ## Local con Docker
 
-Copiar `.env.example` a `.env`, asignar claves seguras y ejecutar `docker compose up --build -d` desde `backend/`. La API espera al estado saludable de MySQL y corre migraciones al iniciar. Comprobar `http://localhost:8080/health/ready` y `http://localhost:8080/swagger`.
+Copiar `.env.example` a `.env`, cambiar `JWT_SECRET` y ejecutar `docker compose up --build -d` desde la raíz del
+repositorio. La API espera a que MySQL esté saludable y aplica las migraciones al iniciar. Comprobar
+`http://localhost:8080/health/ready` y `http://localhost:8080/scalar/v1`.
 
 ## MySQL remoto (Aiven u otro proveedor)
 
-Crear una base MySQL 8 con TLS, un usuario de aplicación con permisos para crear tablas y ejecutar migraciones, y restringir las IP si el proveedor lo permite. Configurar **fuera de Git** la variable privada `ConnectionStrings__DefaultConnection`, por ejemplo `Server=<host>;Port=<port>;Database=easypark;User=<user>;Password=<secret>;SslMode=Required;`.
+Crear una base MySQL 8 con TLS, un usuario de aplicación con permisos para crear tablas y ejecutar migraciones, y
+restringir las IP si el proveedor lo permite. Configurar **fuera de Git** la variable privada
+`ConnectionStrings__DefaultConnection`, por ejemplo
+`Server=<host>;Port=<port>;Database=easypark;User=<user>;Password=<secret>;SslMode=Required;`.
 
-En MySQL Workbench, ejecutar `database/verify-schema.sql` para comprobar que existan las 15 tablas y el historial de migraciones. La tabla `__EFMigrationsHistory` es adicional.
+En MySQL Workbench se pueden comprobar las 16 tablas (15 de negocio + `__EFMigrationsHistory`):
+
+```sql
+SELECT table_name, table_rows FROM information_schema.tables WHERE table_schema = 'easypark' ORDER BY 1;
+SELECT * FROM __EFMigrationsHistory;   -- 20261025150000_InitialCreate y 20261102000000_ExtendedFeatures
+```
 
 ## Render (backend)
 
-Crear un servicio Docker apuntando a la carpeta `backend` y su `Dockerfile` o utilizar el Blueprint `render.yaml`. Definir secretos de entorno `ConnectionStrings__DefaultConnection`, `TokenSettings__Secret` (mínimo 32 caracteres, aleatorio y distinto del secreto de desarrollo) y `Cors__AllowedOrigins` con la URL HTTPS exacta de Firebase Hosting. `SeedDemoData=false`, `Database__Migrate=true`, `ASPNETCORE_ENVIRONMENT=Production`. Verificar `/health/ready` y `/openapi/v1.json`.
+Usar el Blueprint `render.yaml` o crear un *Web Service* con runtime Docker y el `Dockerfile` de la raíz.
+
+| Variable | Valor |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | Privada, con `SslMode=Required` |
+| `TokenSettings__Secret` | Privada, aleatoria, ≥ 32 caracteres y distinta del secreto de desarrollo |
+| `Cors__AllowedOrigins` | URL HTTPS exacta de Firebase Hosting (sin `/` final), separadas por coma si son varias |
+| `ASPNETCORE_ENVIRONMENT` | `Production` |
+| `Database__Migrate` | `true` |
+| `SeedDemoData` | `false` |
+| `ExtendedFeatures__AlertWorkerEnabled` | `true` (evaluación periódica de alertas) |
+| `Notifications__DefaultLocale` | `es` |
+
+El Sprint 4 **no agrega migraciones**: las dos plantillas nuevas de notificación (`RESERVATION_CANCELLED`,
+`RESERVATION_EXPIRED`) se insertan solas al arrancar, sin borrar datos.
+
+Verificación después del deploy:
+
+1. `GET /health/ready` → `{"status":"ready","database":"connected"}`.
+2. `GET /` redirige a `/scalar/v1`; Scalar carga y lista las 61 operaciones.
+3. `GET /openapi/v1.json` responde 200.
+4. CORS: desde la web en Firebase, iniciar sesión y revisar en DevTools que la petición a Render no tenga errores
+   CORS (encabezado `Access-Control-Allow-Origin` igual al dominio de Firebase).
+5. Desde Scalar: `sign-up` → `sign-in` → Authentication → un `GET /api/v1/parking-facilities` con 200.
 
 ## Firebase Hosting (frontend Vue)
 
-Este paquete no trae frontend. En el repositorio `easypark-webapp`, configurar `VITE_EASYPARK_API_URL=https://<tu-render>/api/v1`, ejecutar `npm ci && npm run build`, después desplegar con Firebase CLI según el proyecto del equipo. Validar que el navegador realmente consulte Render y no `localhost:3000` o json-server.
-
-**Advertencia de contratos:** la Web App actual de Vue requiere adaptar reservas y accesos a comandos del servidor, y verificar los assemblers de métricas y reportes. La presencia de 60 rutas en el backend no sustituye esa integración.
+En el repositorio `easypark-webapp`, configurar `VITE_EASYPARK_API_URL=https://<tu-render>/api/v1`, ejecutar
+`npm ci && npm run build` y desplegar con Firebase CLI. Validar que el navegador consulte Render y no
+`localhost` o json-server.
 
 ## Pruebas antes de entregar
 
-- `dotnet build EasyPark.Platform.sln -c Release`
-- `dotnet test EasyPark.Platform.sln -c Release`
-- Login, refresh, revocación, permisos de conductor vs operador.
-- Crear instalaciones, espacios, reservas y registrar entradas/salidas con persistencia.
-- Crear y consultar alertas, plantillas, notificaciones y métricas; descargar/consultar reportes.
-- Simular dos reservas simultáneas sobre el mismo espacio y comprobar que solo una tenga éxito.
-- Verificar CORS desde la URL real de Firebase y ausencia de contraseñas o tokens en logs.
-- Verificar `/health/ready`, `/swagger`, `/openapi/v1.json` y la lista de 15 tablas MySQL.
+- `dotnet build EasyPark.Platform.slnx -c Release`
+- `dotnet test EasyPark.Platform.slnx -c Release` (79 pruebas)
+- `python3 scripts/e2e_check.py create` y, tras reiniciar la API, `python3 scripts/e2e_check.py verify`
+- `dotnet list EasyPark.Platform.slnx package --vulnerable --include-transitive`

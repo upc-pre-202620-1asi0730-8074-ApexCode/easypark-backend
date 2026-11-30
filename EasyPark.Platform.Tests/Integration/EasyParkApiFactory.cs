@@ -28,6 +28,7 @@ public class EasyParkApiFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("Database__Migrate", "false");
         Environment.SetEnvironmentVariable("SeedDemoData", "false");
         Environment.SetEnvironmentVariable("Reservations__ExpirationWorkerEnabled", "false");
+        Environment.SetEnvironmentVariable("ExtendedFeatures__AlertWorkerEnabled", "false");
         Environment.SetEnvironmentVariable("Cors__AllowedOrigins", "http://localhost:5173");
         _connection.Open();
     }

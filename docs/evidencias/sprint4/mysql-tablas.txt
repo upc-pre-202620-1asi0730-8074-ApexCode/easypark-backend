@@ -1,0 +1,26 @@
++------------------------+-------------+
+| tabla                  | filas_aprox |
++------------------------+-------------+
+| __EFMigrationsHistory  |           2 |
+| access_movements       |           3 |
+| alert_rules            |           1 |
+| alerts                 |           1 |
+| notification_templates |          18 |
+| notifications          |           4 |
+| occupancy_metrics      |           1 |
+| parking_facilities     |           1 |
+| parking_spots          |           2 |
+| parking_stays          |           1 |
+| profiles               |           3 |
+| refresh_tokens         |           6 |
+| reports                |           1 |
+| reservations           |           1 |
+| user_accounts          |           3 |
+| vehicles               |           1 |
++------------------------+-------------+
++---------------------------------+----------------+
+| MigrationId                     | ProductVersion |
++---------------------------------+----------------+
+| 20261025150000_InitialCreate    | 10.0.15        |
+| 20261102000000_ExtendedFeatures | 10.0.15        |
++---------------------------------+----------------+

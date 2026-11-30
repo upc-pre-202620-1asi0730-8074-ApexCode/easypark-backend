@@ -21,4 +21,6 @@ services:
       - key: SeedDemoData
         value: "false"
       - key: ExtendedFeatures__AlertWorkerEnabled
-        value: "false"
+        value: "true"
+      - key: Notifications__DefaultLocale
+        value: "es"
