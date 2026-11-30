@@ -1,5 +1,6 @@
 using System.Reflection;
 using EasyPark.Platform.ExtendedFeatures.Application;
+using EasyPark.Platform.ExtendedFeatures.Infrastructure.BackgroundJobs;
 using EasyPark.Platform.ExtendedFeatures.Infrastructure.Persistence.EFC.Seeding;
 using System.Text;
 using EasyPark.Platform.AccessControl.Application.ACL;
@@ -47,6 +48,7 @@ using EasyPark.Platform.Reservations.Infrastructure.Persistence.EFC.Repositories
 using EasyPark.Platform.Reservations.Interfaces.ACL;
 using EasyPark.Platform.Shared.Domain.Repositories;
 using EasyPark.Platform.Shared.Infrastructure.Interfaces.ASP.Configuration;
+using EasyPark.Platform.Shared.Infrastructure.Interfaces.ASP.Localization;
 using EasyPark.Platform.Shared.Infrastructure.Interfaces.ASP.Middleware;
 using EasyPark.Platform.Shared.Infrastructure.Persistence.EFC.Configuration;
 using EasyPark.Platform.Shared.Infrastructure.Persistence.EFC.Repositories;
@@ -85,6 +87,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ExtendedAccess>();
 builder.Services.AddScoped<SessionsService>();
+builder.Services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
+builder.Services.AddScoped<AlertEvaluationService>();
+builder.Services.AddHostedService<AlertEvaluationWorker>();
 
 // ── IAM ──────────────────────────────────────────────────────────────────────────────────────────
 var tokenSettings = builder.Configuration.GetSection(TokenSettings.SectionName).Get<TokenSettings>() ?? new TokenSettings();
@@ -152,6 +157,23 @@ builder.Services
             NameClaimType = ClaimsPrincipalExtensions.SubjectClaim,
             RoleClaimType = ClaimsPrincipalExtensions.RoleClaim
         };
+        // 401/403 use the same localized problem+json format as the rest of the errors.
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                await ErrorHandlingMiddleware.WriteProblemAsync(context.HttpContext,
+                    StatusCodes.Status401Unauthorized, "unauthenticated",
+                    "Authentication is required. Send a valid Bearer token.");
+            },
+            OnForbidden = async context =>
+            {
+                await ErrorHandlingMiddleware.WriteProblemAsync(context.HttpContext,
+                    StatusCodes.Status403Forbidden, "forbidden",
+                    "You do not have permission to perform this operation.");
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -161,7 +183,9 @@ builder.Services.AddControllers(options => options.Conventions.Add(new KebabCase
     {
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
         options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
-    });
+    })
+    .ConfigureApiBehaviorOptions(options =>
+        options.InvalidModelStateResponseFactory = LocalizedValidationResponse.Create);
 
 // ── CORS: only the configured origins (comma separated) ──────────────────────────────────────────
 var allowedOrigins = (builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty)
@@ -180,7 +204,9 @@ builder.Services.AddSwaggerGen(options =>
         Title = "EasyPark Platform API",
         Version = "v1",
         Description = "RESTful web services of EasyPark: IAM, Profiles and Vehicles, Parking Management, " +
-                      "Reservations and Access Control."
+                      "Reservations, Access Control, Monitoring and Alerts, Notifications and Analytics and Reporting. " +
+                      "Authenticate with POST /api/v1/authentication/sign-in and send the token as `Authorization: Bearer <token>`. " +
+                      "Errors use RFC 7807 problem+json with a stable `code`; send `Accept-Language: es` for Spanish messages."
     });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -195,6 +221,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         { new OpenApiSecuritySchemeReference("Bearer", document), new List<string>() }
     });
+    options.OperationFilter<StandardResponsesOperationFilter>();
     var xmlFile = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
     if (File.Exists(xmlFile)) options.IncludeXmlComments(xmlFile);
 });
@@ -226,6 +253,12 @@ if (app.Configuration.GetValue("Database:Migrate", true))
 
 // ── HTTP pipeline ────────────────────────────────────────────────────────────────────────────────
 app.UseForwardedHeaders();
+app.Use((context, next) =>
+{
+    context.Response.Headers.ContentLanguage = context.GetLanguage();
+    context.Response.Headers.Append("Vary", "Accept-Language");
+    return next(context);
+});
 app.UseCors("EasyParkWebApplication");
 app.UseMiddleware<ErrorHandlingMiddleware>();
 

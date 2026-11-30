@@ -36,6 +36,7 @@ public class ReservationsController(
         return Ok(reservations.Select(ReservationResourceAssembler.ToResourceFromEntity));
     }
 
+    /// <summary>Returns a reservation of the driver, or of the operator's facilities.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ReservationResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

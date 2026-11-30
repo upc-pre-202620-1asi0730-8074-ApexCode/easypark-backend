@@ -1,0 +1,49 @@
+PASS Health ready (MySQL connected)
+PASS OpenAPI document available (>= 60 operations)
+PASS Scalar page available
+PASS IAM sign-up OPERATOR_ADMIN -> 201
+PASS IAM sign-in OPERATOR_ADMIN -> 200 + JWT + refresh token
+PASS IAM sign-up DRIVER -> 201
+PASS IAM sign-in DRIVER -> 200 + JWT + refresh token
+PASS IAM wrong password -> 401
+PASS IAM duplicated e-mail -> 409 email-taken
+PASS IAM refresh token rotation -> 200
+PASS IAM refresh token replay -> 401
+PASS Security: anonymous request -> 401
+PASS Profiles: operator profile -> 201
+PASS Profiles: driver profile -> 201
+PASS Profiles: second profile -> 409
+PASS Vehicles: register vehicle -> 201
+PASS Vehicles: duplicated plate -> 409
+PASS Parking: facility -> 201
+PASS Security: driver cannot create facility -> 403
+PASS Parking: spot E-01 -> 201 AVAILABLE
+PASS Parking: spot E-02 -> 201 AVAILABLE
+PASS Alerts: occupancy rule -> 201
+PASS Reservations: create -> 201 CONFIRMED (6.00 PEN)
+PASS Reservations: same spot/time again -> 409
+PASS Parking: reserved spot is RESERVED
+PASS Access: entry -> COMPLETED
+PASS Access: second entry -> REJECTED
+PASS Alerts: OCCUPANCY_HIGH raised automatically (50%)
+PASS Access: exit -> COMPLETED
+PASS Access: stay closed with charged amount
+PASS Parking: spot released -> AVAILABLE
+PASS Reservations: COMPLETED after exit
+PASS Alerts: occupancy alert auto-resolved after exit
+PASS Notifications: reservation, check-in and check-out for the driver
+PASS Notifications: alert notification for the operator
+PASS Notifications: mark as READ -> 200
+PASS Security: other account cannot read the notification -> 404
+PASS Analytics: occupancy snapshot from MySQL
+PASS Analytics: report with real movements and revenue
+PASS Security: driver cannot read reports -> 403
+PASS IAM sign-up OPERATOR_ADMIN -> 201
+PASS IAM sign-in OPERATOR_ADMIN -> 200 + JWT + refresh token
+PASS Security: another operator cannot modify the spot -> 403
+PASS Security: another operator cannot read the report -> 403
+PASS i18n: Spanish error message
+PASS i18n: English error message
+State saved to e2e-state.json
+
+46/46 checks passed

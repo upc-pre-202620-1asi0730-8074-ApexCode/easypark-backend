@@ -3,6 +3,7 @@ using EasyPark.Platform.AccessControl.Domain.Model.Aggregates;
 using EasyPark.Platform.AccessControl.Domain.Model.Commands;
 using EasyPark.Platform.AccessControl.Domain.Model.ValueObjects;
 using EasyPark.Platform.AccessControl.Domain.Repositories;
+using EasyPark.Platform.ExtendedFeatures.Application;
 using EasyPark.Platform.ParkingManagement.Interfaces.ACL;
 using EasyPark.Platform.Profiles.Interfaces.ACL;
 using EasyPark.Platform.Reservations.Interfaces.ACL;
@@ -23,7 +24,10 @@ public class AccessControlCommandService(
     IProfilesContextFacade profilesContextFacade,
     IParkingManagementContextFacade parkingContextFacade,
     IReservationsContextFacade reservationsContextFacade,
-    IUnitOfWork unitOfWork) : IAccessControlCommandService
+    IUnitOfWork unitOfWork,
+    INotificationDispatcher notificationDispatcher,
+    AlertEvaluationService alertEvaluationService,
+    ILogger<AccessControlCommandService> logger) : IAccessControlCommandService
 {
     public async Task<AccessRegistrationResult> Handle(RegisterAccessCommand command,
         CancellationToken cancellationToken = default)
@@ -37,19 +41,51 @@ public class AccessControlCommandService(
             ? RegistrationMethod.Manual
             : EnumCodes.Parse<RegistrationMethod>(command.RegistrationMethod, "invalid-access", "registrationMethod");
 
-        return await unitOfWork.ExecuteInTransactionAsync(async () =>
+        var (result, ownerProfileId) = await unitOfWork.ExecuteInTransactionAsync(async () =>
         {
             var vehicle = await ResolveVehicleAsync(command, cancellationToken);
             var context = new GateContext(facility, vehicle, command.OperatorUserAccountId, movementType, method);
 
             if (!vehicle.ProfileId.HasValue)
-                return await RecordAsync(context, MovementStatus.UnderReview, AccessRejectionReasons.VehicleUnderReview,
-                    cancellationToken);
+                return (await RecordAsync(context, MovementStatus.UnderReview,
+                    AccessRejectionReasons.VehicleUnderReview, cancellationToken), vehicle.ProfileId);
 
-            return movementType == MovementType.Entry
+            var registered = movementType == MovementType.Entry
                 ? await RegisterEntryAsync(context, command.ReservationCode, cancellationToken)
                 : await RegisterExitAsync(context, cancellationToken);
+            return (registered, vehicle.ProfileId);
         }, cancellationToken);
+
+        await PublishSideEffectsAsync(result, ownerProfileId, cancellationToken);
+        return result;
+    }
+
+    /// <summary>Notifies the driver of a completed entry/exit and re-evaluates the facility alert rules.</summary>
+    private async Task PublishSideEffectsAsync(AccessRegistrationResult result, int? ownerProfileId,
+        CancellationToken cancellationToken)
+    {
+        var movement = result.Movement;
+        if (movement.Status == MovementStatus.Completed && ownerProfileId.HasValue && result.ParkingStay is not null)
+        {
+            var stay = result.ParkingStay;
+            var isEntry = movement.MovementType == MovementType.Entry;
+            var detail = isEntry
+                ? movement.PlateNumber
+                : $"{movement.PlateNumber}: {stay.ChargedAmount:0.00} {stay.Currency}.";
+            await notificationDispatcher.NotifyProfileAsync(ownerProfileId.Value,
+                isEntry ? NotificationTypes.CheckInConfirmed : NotificationTypes.CheckOutConfirmed,
+                new NotificationLinks(ReservationId: stay.ReservationId, ParkingStayId: stay.Id, Detail: detail),
+                cancellationToken);
+        }
+
+        try
+        {
+            await alertEvaluationService.EvaluateFacilityAsync(movement.ParkingFacilityId, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Alert evaluation after movement {MovementId} failed", movement.Id);
+        }
     }
 
     public async Task<AccessMovement> Handle(RejectAccessMovementCommand command,

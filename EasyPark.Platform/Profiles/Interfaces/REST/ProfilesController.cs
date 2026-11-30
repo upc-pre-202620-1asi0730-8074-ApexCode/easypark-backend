@@ -41,6 +41,7 @@ public class ProfilesController(
         return Ok(resources);
     }
 
+    /// <summary>Returns the profile when it belongs to the authenticated user (404 otherwise).</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ProfileResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -52,6 +53,7 @@ public class ProfilesController(
         return Ok(ProfileResourceAssembler.ToResourceFromEntity(profile));
     }
 
+    /// <summary>Creates the profile of the authenticated user. 409 <c>profile-exists</c> when it already has one.</summary>
     [HttpPost]
     [ProducesResponseType(typeof(ProfileResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -65,6 +67,7 @@ public class ProfilesController(
         return Created($"/api/v1/profiles/{result.Id}", result);
     }
 
+    /// <summary>Updates the profile of the authenticated user.</summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(ProfileResource), StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateProfile(int id, [FromBody] UpdateProfileResource resource,

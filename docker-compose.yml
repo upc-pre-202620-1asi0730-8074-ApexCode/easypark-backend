@@ -36,6 +36,7 @@ services:
       Cors__AllowedOrigins: "http://localhost:5173,http://127.0.0.1:5173"
       Database__Migrate: "true"
       SeedDemoData: "false"
-      ExtendedFeatures__AlertWorkerEnabled: "false"
+      ExtendedFeatures__AlertWorkerEnabled: "true"
+      Notifications__DefaultLocale: "es"
 volumes:
   easypark_mysql:

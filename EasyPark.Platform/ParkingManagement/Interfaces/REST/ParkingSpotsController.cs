@@ -1,4 +1,4 @@
-﻿using System.Net.Mime;
+using System.Net.Mime;
 using EasyPark.Platform.ParkingManagement.Application.CommandServices;
 using EasyPark.Platform.ParkingManagement.Application.QueryServices;
 using EasyPark.Platform.ParkingManagement.Domain.Model.Queries;
@@ -21,6 +21,7 @@ public class ParkingSpotsController(
     IParkingSpotCommandService spotCommandService,
     IParkingSpotQueryService spotQueryService) : ControllerBase
 {
+    /// <summary>Lists the spots visible to the user (operators: their facilities; drivers: active facilities) with their current status. Optional <c>facilityId</c> filter.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<ParkingSpotResource>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSpots([FromQuery] int? facilityId, CancellationToken cancellationToken)
@@ -30,6 +31,7 @@ public class ParkingSpotsController(
         return Ok(spots.Select(ParkingSpotResourceAssembler.ToResourceFromEntity));
     }
 
+    /// <summary>Returns one spot with its status (AVAILABLE, RESERVED, OCCUPIED, OUT_OF_SERVICE).</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ParkingSpotResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -41,6 +43,7 @@ public class ParkingSpotsController(
         return Ok(ParkingSpotResourceAssembler.ToResourceFromEntity(spot));
     }
 
+    /// <summary>Creates a spot in a facility of the operator. 409 <c>code-taken</c> when the code already exists in the facility.</summary>
     [HttpPost]
     [Authorize(Roles = ClaimsPrincipalExtensions.OperatorRoles)]
     [ProducesResponseType(typeof(ParkingSpotResource), StatusCodes.Status201Created)]
@@ -53,6 +56,7 @@ public class ParkingSpotsController(
         return Created($"/api/v1/parking-spots/{spot.Id}", ParkingSpotResourceAssembler.ToResourceFromEntity(spot));
     }
 
+    /// <summary>Updates code, level, type or status. RESERVED is set only by reservations; a spot in use cannot be freed or taken out of service (409 <c>spot-in-use</c>).</summary>
     [HttpPut("{id:int}")]
     [Authorize(Roles = ClaimsPrincipalExtensions.OperatorRoles)]
     [ProducesResponseType(typeof(ParkingSpotResource), StatusCodes.Status200OK)]

@@ -22,6 +22,7 @@ public class ParkingStaysController(
     IAccessControlCommandService accessControlCommandService,
     IAccessControlQueryService accessControlQueryService) : ControllerBase
 {
+    /// <summary>Lists the parking stays of the operator's facilities. <c>open=true</c> returns only vehicles still inside.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<ParkingStayResource>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetStays([FromQuery] int? parkingFacilityId, [FromQuery] bool? open,
@@ -32,6 +33,7 @@ public class ParkingStaysController(
         return Ok(stays.Select(ParkingStayResourceAssembler.ToResourceFromEntity));
     }
 
+    /// <summary>Returns one parking stay of the operator's facilities (entry, exit, spot and charged amount).</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ParkingStayResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

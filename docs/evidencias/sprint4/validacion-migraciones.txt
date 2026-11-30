@@ -1,0 +1,232 @@
+# Comparación de esquema: migraciones aplicadas en BD vacía vs. modelo EF Core (dotnet ef dbcontext script)
+# Columnas, tipos, nulabilidad, valores por defecto, índices (columnas/unicidad) y claves foráneas.
+# Única diferencia: el nombre de algunos índices (ix_... en la migración manual vs IX_... generado); mismas columnas y unicidad.
+
+Líneas comparadas: 222
+Diferencias de columnas: 0
+Diferencias de claves foráneas: 0
+Diferencias de índices ignorando el nombre: 0 (de 50 índices)
+
+== Esquema obtenido desde las migraciones ==
+COL access_movements.id int NO - auto_increment
+COL access_movements.movement_type varchar(8) NO - 
+COL access_movements.note varchar(200) YES - 
+COL access_movements.occurred_at datetime(6) NO - 
+COL access_movements.operator_id int NO - 
+COL access_movements.parking_facility_id int NO - 
+COL access_movements.plate_number varchar(12) NO - 
+COL access_movements.registration_method varchar(16) NO - 
+COL access_movements.status varchar(16) NO - 
+COL access_movements.vehicle_id int NO - 
+COL alert_rules.alert_type varchar(50) NO - 
+COL alert_rules.enabled tinyint(1) NO - 
+COL alert_rules.id int NO - auto_increment
+COL alert_rules.parking_facility_id int NO - 
+COL alert_rules.severity varchar(12) NO - 
+COL alert_rules.threshold int NO - 
+COL alert_rules.updated_at datetime(6) NO - 
+COL alerts.access_movement_id int YES - 
+COL alerts.alert_type varchar(50) NO - 
+COL alerts.context_value int YES - 
+COL alerts.created_at datetime(6) NO - 
+COL alerts.id int NO - auto_increment
+COL alerts.note varchar(500) YES - 
+COL alerts.parking_facility_id int NO - 
+COL alerts.parking_stay_id int YES - 
+COL alerts.resolved_at datetime(6) YES - 
+COL alerts.resolved_by int YES - 
+COL alerts.severity varchar(12) NO - 
+COL alerts.status varchar(16) NO - 
+COL notification_templates.body_template varchar(2000) NO - 
+COL notification_templates.id int NO - auto_increment
+COL notification_templates.locale varchar(12) NO - 
+COL notification_templates.title_template varchar(250) NO - 
+COL notification_templates.type varchar(60) NO - 
+COL notifications.alert_id int YES - 
+COL notifications.channel varchar(24) NO - 
+COL notifications.created_at datetime(6) NO - 
+COL notifications.id int NO - auto_increment
+COL notifications.message varchar(2000) NO - 
+COL notifications.notification_template_id int NO - 
+COL notifications.parking_stay_id int YES - 
+COL notifications.read_at datetime(6) YES - 
+COL notifications.recipient_id int NO - 
+COL notifications.reservation_id int YES - 
+COL notifications.sent_at datetime(6) YES - 
+COL notifications.status varchar(16) NO - 
+COL notifications.title varchar(250) NO - 
+COL occupancy_metrics.average_stay_minutes decimal(12,2) NO - 
+COL occupancy_metrics.currency varchar(3) NO - 
+COL occupancy_metrics.entry_count int NO - 
+COL occupancy_metrics.exit_count int NO - 
+COL occupancy_metrics.id int NO - auto_increment
+COL occupancy_metrics.measured_at datetime(6) NO - 
+COL occupancy_metrics.occupancy_percent decimal(6,2) NO - 
+COL occupancy_metrics.occupancy_rate decimal(6,2) NO - 
+COL occupancy_metrics.occupied_spots int NO - 
+COL occupancy_metrics.out_of_service_spots int NO - 
+COL occupancy_metrics.parking_facility_id int NO - 
+COL occupancy_metrics.reserved_spots int NO - 
+COL occupancy_metrics.revenue decimal(12,2) NO - 
+COL occupancy_metrics.total_spots int NO - 
+COL parking_facilities.address varchar(300) NO - 
+COL parking_facilities.close_time varchar(5) NO - 
+COL parking_facilities.created_at datetime(6) NO - 
+COL parking_facilities.hourly_rate decimal(10,2) NO - 
+COL parking_facilities.id int NO - auto_increment
+COL parking_facilities.latitude decimal(10,7) YES - 
+COL parking_facilities.longitude decimal(10,7) YES - 
+COL parking_facilities.name varchar(180) NO - 
+COL parking_facilities.open_time varchar(5) NO - 
+COL parking_facilities.operator_profile_id int NO - 
+COL parking_facilities.status varchar(16) NO - 
+COL parking_spots.code varchar(30) NO - 
+COL parking_spots.created_at datetime(6) NO - 
+COL parking_spots.facility_id int NO - 
+COL parking_spots.id int NO - auto_increment
+COL parking_spots.level int NO - 
+COL parking_spots.spot_type varchar(16) NO - 
+COL parking_spots.status varchar(16) NO - 
+COL parking_spots.version int NO - 
+COL parking_stays.charged_amount decimal(10,2) YES - 
+COL parking_stays.currency varchar(3) NO - 
+COL parking_stays.ended_at datetime(6) YES - 
+COL parking_stays.entry_movement_id int NO - 
+COL parking_stays.exit_movement_id int YES - 
+COL parking_stays.id int NO - auto_increment
+COL parking_stays.parking_facility_id int NO - 
+COL parking_stays.parking_spot_id int NO - 
+COL parking_stays.reservation_id int YES - 
+COL parking_stays.started_at datetime(6) NO - 
+COL parking_stays.vehicle_id int NO - 
+COL profiles.company_name varchar(180) YES - 
+COL profiles.created_at datetime(6) NO - 
+COL profiles.first_name varchar(100) NO - 
+COL profiles.id int NO - auto_increment
+COL profiles.job_title varchar(120) YES - 
+COL profiles.last_name varchar(120) NO - 
+COL profiles.phone varchar(40) NO - 
+COL profiles.photo_url varchar(1000) YES - 
+COL profiles.user_account_id int NO - 
+COL refresh_tokens.created_at datetime(6) NO - 
+COL refresh_tokens.expires_at datetime(6) NO - 
+COL refresh_tokens.id int NO - auto_increment
+COL refresh_tokens.revoked_at datetime(6) YES - 
+COL refresh_tokens.token_hash varchar(64) NO - 
+COL refresh_tokens.user_account_id int NO - 
+COL reports.completed_stays int NO - 
+COL reports.generated_at datetime(6) NO - 
+COL reports.id int NO - auto_increment
+COL reports.operator_id int NO - 
+COL reports.parking_facility_id int NO - 
+COL reports.period_end datetime(6) NO - 
+COL reports.period_start datetime(6) NO - 
+COL reports.report_type varchar(30) NO - 
+COL reports.revenue decimal(12,2) NO - 
+COL reports.total_movements int NO - 
+COL reservations.code varchar(20) NO - 
+COL reservations.created_at datetime(6) NO - 
+COL reservations.currency varchar(3) NO - 
+COL reservations.driver_profile_id int NO - 
+COL reservations.duration_minutes int NO - 
+COL reservations.estimated_amount decimal(10,2) NO - 
+COL reservations.id int NO - auto_increment
+COL reservations.parking_facility_id int NO - 
+COL reservations.parking_spot_id int NO - 
+COL reservations.start_at datetime(6) NO - 
+COL reservations.status varchar(16) NO - 
+COL reservations.vehicle_id int NO - 
+COL user_accounts.created_at datetime(6) NO - 
+COL user_accounts.email varchar(254) NO - 
+COL user_accounts.id int NO - auto_increment
+COL user_accounts.last_login_at datetime(6) YES - 
+COL user_accounts.password_hash varchar(100) NO - 
+COL user_accounts.role varchar(32) NO - 
+COL user_accounts.status varchar(16) NO - 
+COL vehicles.color varchar(60) YES - 
+COL vehicles.created_at datetime(6) NO - 
+COL vehicles.id int NO - auto_increment
+COL vehicles.is_default tinyint(1) NO - 
+COL vehicles.plate_number varchar(12) NO - 
+COL vehicles.profile_id int YES - 
+COL vehicles.vehicle_type varchar(16) NO - 
+FK access_movements.operator_id->user_accounts.id RESTRICT
+FK access_movements.parking_facility_id->parking_facilities.id RESTRICT
+FK access_movements.vehicle_id->vehicles.id RESTRICT
+FK alert_rules.parking_facility_id->parking_facilities.id RESTRICT
+FK alerts.access_movement_id->access_movements.id RESTRICT
+FK alerts.parking_facility_id->parking_facilities.id RESTRICT
+FK alerts.parking_stay_id->parking_stays.id RESTRICT
+FK notifications.alert_id->alerts.id RESTRICT
+FK notifications.notification_template_id->notification_templates.id RESTRICT
+FK notifications.parking_stay_id->parking_stays.id RESTRICT
+FK notifications.recipient_id->user_accounts.id RESTRICT
+FK notifications.reservation_id->reservations.id RESTRICT
+FK occupancy_metrics.parking_facility_id->parking_facilities.id RESTRICT
+FK parking_facilities.operator_profile_id->profiles.id RESTRICT
+FK parking_spots.facility_id->parking_facilities.id RESTRICT
+FK parking_stays.entry_movement_id->access_movements.id RESTRICT
+FK parking_stays.exit_movement_id->access_movements.id RESTRICT
+FK parking_stays.parking_facility_id->parking_facilities.id RESTRICT
+FK parking_stays.parking_spot_id->parking_spots.id RESTRICT
+FK parking_stays.reservation_id->reservations.id RESTRICT
+FK parking_stays.vehicle_id->vehicles.id RESTRICT
+FK profiles.user_account_id->user_accounts.id RESTRICT
+FK refresh_tokens.user_account_id->user_accounts.id CASCADE
+FK reports.operator_id->user_accounts.id RESTRICT
+FK reports.parking_facility_id->parking_facilities.id RESTRICT
+FK reservations.driver_profile_id->profiles.id RESTRICT
+FK reservations.parking_facility_id->parking_facilities.id RESTRICT
+FK reservations.parking_spot_id->parking_spots.id RESTRICT
+FK reservations.vehicle_id->vehicles.id RESTRICT
+FK vehicles.profile_id->profiles.id RESTRICT
+IDX access_movements.PRIMARY 0 id
+IDX access_movements.ix_access_movements_operator_id 1 operator_id
+IDX access_movements.ix_access_movements_parking_facility_id_occurred_at 1 parking_facility_id,occurred_at
+IDX access_movements.ix_access_movements_vehicle_id 1 vehicle_id
+IDX alert_rules.PRIMARY 0 id
+IDX alert_rules.ix_alert_rules_facility_type 0 parking_facility_id,alert_type
+IDX alerts.PRIMARY 0 id
+IDX alerts.ix_alerts_access_movement_id 1 access_movement_id
+IDX alerts.ix_alerts_facility_status 1 parking_facility_id,status
+IDX alerts.ix_alerts_parking_stay_id 1 parking_stay_id
+IDX notification_templates.PRIMARY 0 id
+IDX notification_templates.ix_notification_templates_type_locale 0 type,locale
+IDX notifications.PRIMARY 0 id
+IDX notifications.ix_notifications_alert 1 alert_id
+IDX notifications.ix_notifications_recipient_created 1 recipient_id,created_at
+IDX notifications.ix_notifications_reservation 1 reservation_id
+IDX notifications.ix_notifications_stay 1 parking_stay_id
+IDX notifications.ix_notifications_template 1 notification_template_id
+IDX occupancy_metrics.PRIMARY 0 id
+IDX occupancy_metrics.ix_occupancy_metrics_facility_measured 0 parking_facility_id,measured_at
+IDX parking_facilities.PRIMARY 0 id
+IDX parking_facilities.ix_parking_facilities_operator_profile_id 1 operator_profile_id
+IDX parking_spots.PRIMARY 0 id
+IDX parking_spots.ix_parking_spots_facility_id_code 0 facility_id,code
+IDX parking_stays.PRIMARY 0 id
+IDX parking_stays.ix_parking_stays_entry_movement_id 0 entry_movement_id
+IDX parking_stays.ix_parking_stays_exit_movement_id 0 exit_movement_id
+IDX parking_stays.ix_parking_stays_parking_facility_id 1 parking_facility_id
+IDX parking_stays.ix_parking_stays_parking_spot_id_exit_movement_id 1 parking_spot_id,exit_movement_id
+IDX parking_stays.ix_parking_stays_reservation_id 1 reservation_id
+IDX parking_stays.ix_parking_stays_vehicle_id_exit_movement_id 1 vehicle_id,exit_movement_id
+IDX profiles.PRIMARY 0 id
+IDX profiles.ix_profiles_user_account_id 0 user_account_id
+IDX refresh_tokens.PRIMARY 0 id
+IDX refresh_tokens.ix_refresh_tokens_hash 0 token_hash
+IDX refresh_tokens.ix_refresh_tokens_user_expiry 1 user_account_id,expires_at
+IDX reports.PRIMARY 0 id
+IDX reports.ix_reports_facility_created 1 parking_facility_id,generated_at
+IDX reports.ix_reports_operator_id 1 operator_id
+IDX reservations.PRIMARY 0 id
+IDX reservations.ix_reservations_code 0 code
+IDX reservations.ix_reservations_driver_profile_id 1 driver_profile_id
+IDX reservations.ix_reservations_parking_facility_id_start_at 1 parking_facility_id,start_at
+IDX reservations.ix_reservations_parking_spot_id_status 1 parking_spot_id,status
+IDX reservations.ix_reservations_vehicle_id_status 1 vehicle_id,status
+IDX user_accounts.PRIMARY 0 id
+IDX user_accounts.ix_user_accounts_email 0 email
+IDX vehicles.PRIMARY 0 id
+IDX vehicles.ix_vehicles_plate_number 0 plate_number
+IDX vehicles.ix_vehicles_profile_id 1 profile_id
