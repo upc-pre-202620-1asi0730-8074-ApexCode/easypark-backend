@@ -4,6 +4,7 @@ using EasyPark.Platform.Iam.Application.CommandServices;
 using EasyPark.Platform.Iam.Interfaces.REST.Resources;
 using EasyPark.Platform.Iam.Interfaces.REST.Transform;
 using EasyPark.Platform.Shared.Interfaces.REST;
+using EasyPark.Platform.Shared.Infrastructure.Interfaces.ASP.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -60,6 +61,6 @@ public class AuthenticationController(IUserAccountCommandService userAccountComm
         var command = ChangePasswordCommandFromResourceAssembler.ToCommandFromResource(User.GetUserAccountId(), resource);
         await userAccountCommandService.Handle(command, cancellationToken);
         await sessionsService.RevokeAllAsync(User.GetUserAccountId(), cancellationToken);
-        return Ok(new MessageResource("Password updated."));
+        return Ok(new MessageResource(ApiLocalizer.Translate("Password updated.", HttpContext.GetLanguage())));
     }
 }

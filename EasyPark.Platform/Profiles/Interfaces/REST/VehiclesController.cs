@@ -59,6 +59,7 @@ public class VehiclesController(
         return Ok(vehicles.Select(VehicleResourceAssembler.ToResourceFromEntity));
     }
 
+    /// <summary>Returns a vehicle. Drivers only see their own vehicles; operators can see any vehicle.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(VehicleResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -91,6 +92,7 @@ public class VehiclesController(
         return Created($"/api/v1/vehicles/{result.Id}", result);
     }
 
+    /// <summary>Updates type, brand, model, color or default flag of a vehicle of the driver. The plate cannot change.</summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(VehicleResource), StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateVehicle(int id, [FromBody] UpdateVehicleResource resource,

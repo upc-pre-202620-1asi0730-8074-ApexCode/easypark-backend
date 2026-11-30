@@ -15,6 +15,7 @@ public record ReportInput(int ParkingFacilityId, string ReportType, DateTime Per
 [ApiController, Authorize(Roles = ClaimsPrincipalExtensions.OperatorRoles), Route("api/v1/reports"), Tags("Analytics and Reporting")]
 public sealed class ReportsController(AppDbContext db, ExtendedAccess access) : ControllerBase
 {
+    /// <summary>Lists the reports of the operator's facilities, newest first.</summary>
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] int? parkingFacilityId, CancellationToken ct)
     {
@@ -22,12 +23,14 @@ public sealed class ReportsController(AppDbContext db, ExtendedAccess access) : 
         return Ok(await db.Set<Report>().AsNoTracking().Where(x => owned.Contains(x.ParkingFacilityId) &&
             (!parkingFacilityId.HasValue || parkingFacilityId == x.ParkingFacilityId)).OrderByDescending(x => x.GeneratedAt).ToListAsync(ct));
     }
+    /// <summary>Returns one report.</summary>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Get(int id, CancellationToken ct)
     {
         var row = ExtendedAccess.Existing(await db.Set<Report>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct), "Report");
         await access.AssertFacilityAsync(row.ParkingFacilityId, User.GetUserAccountId(), ct); return Ok(row);
     }
+    /// <summary>Generates a report for a period (max. 366 days) from the real movements and closed stays: total movements, completed stays and revenue.</summary>
     [HttpPost]
     public async Task<IActionResult> Create(ReportInput input, CancellationToken ct)
     {
@@ -39,6 +42,7 @@ public sealed class ReportsController(AppDbContext db, ExtendedAccess access) : 
         await Recalculate(row, ct); db.Set<Report>().Add(row); await db.SaveChangesAsync(ct);
         return CreatedAtAction(nameof(Get), new { id = row.Id }, row);
     }
+    /// <summary>Changes the type or period of a report and recalculates it.</summary>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, ReportInput input, CancellationToken ct)
     {

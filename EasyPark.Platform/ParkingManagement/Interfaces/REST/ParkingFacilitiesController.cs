@@ -1,4 +1,4 @@
-﻿using System.Net.Mime;
+using System.Net.Mime;
 using EasyPark.Platform.ParkingManagement.Application.CommandServices;
 using EasyPark.Platform.ParkingManagement.Application.QueryServices;
 using EasyPark.Platform.ParkingManagement.Domain.Model.Queries;
@@ -37,6 +37,7 @@ public class ParkingFacilitiesController(
         return Ok(overviews.Select(ParkingFacilityResourceAssembler.ToResourceFromOverview));
     }
 
+    /// <summary>Returns a facility with its availability. Drivers only see ACTIVE facilities; operators only their own.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ParkingFacilityResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -49,6 +50,7 @@ public class ParkingFacilitiesController(
         return Ok(ParkingFacilityResourceAssembler.ToResourceFromOverview(overview));
     }
 
+    /// <summary>Creates a facility for the authenticated operator (name, address, location, hourly rate in PEN, opening hours).</summary>
     [HttpPost]
     [Authorize(Roles = ClaimsPrincipalExtensions.OperatorRoles)]
     [ProducesResponseType(typeof(ParkingFacilityResource), StatusCodes.Status201Created)]
@@ -62,6 +64,7 @@ public class ParkingFacilitiesController(
             ParkingFacilityResourceAssembler.ToResourceFromOverview(overview));
     }
 
+    /// <summary>Updates a facility of the authenticated operator, including its status (ACTIVE/INACTIVE).</summary>
     [HttpPut("{id:int}")]
     [Authorize(Roles = ClaimsPrincipalExtensions.OperatorRoles)]
     [ProducesResponseType(typeof(ParkingFacilityResource), StatusCodes.Status200OK)]

@@ -1,3 +1,4 @@
+using EasyPark.Platform.ExtendedFeatures.Application;
 using EasyPark.Platform.ParkingManagement.Interfaces.ACL;
 using EasyPark.Platform.Profiles.Interfaces.ACL;
 using EasyPark.Platform.Reservations.Application.CommandServices;
@@ -20,6 +21,7 @@ public class ReservationCommandService(
     IProfilesContextFacade profilesContextFacade,
     IParkingManagementContextFacade parkingContextFacade,
     IUnitOfWork unitOfWork,
+    INotificationDispatcher notificationDispatcher,
     ILogger<ReservationCommandService> logger) : IReservationCommandService
 {
     private static readonly TimeSpan StartTolerance = TimeSpan.FromMinutes(2);
@@ -69,6 +71,10 @@ public class ReservationCommandService(
         await parkingContextFacade.ReserveSpotAsync(spot.Id, cancellationToken);
         await reservationRepository.AddAsync(reservation, cancellationToken);
         await unitOfWork.CompleteAsync(cancellationToken);
+        await notificationDispatcher.NotifyProfileAsync(ownProfileId, NotificationTypes.ReservationConfirmed,
+            new NotificationLinks(ReservationId: reservation.Id,
+                Detail: $"{reservation.Code} - {facility.Name} ({reservation.StartAt:yyyy-MM-dd HH:mm} UTC)."),
+            cancellationToken);
         return reservation;
     }
 
@@ -82,6 +88,9 @@ public class ReservationCommandService(
         reservation.Cancel();
         await parkingContextFacade.ReleaseReservedSpotAsync(reservation.ParkingSpotId, cancellationToken);
         await unitOfWork.CompleteAsync(cancellationToken);
+        await notificationDispatcher.NotifyProfileAsync(reservation.DriverProfileId,
+            NotificationTypes.ReservationCancelled,
+            new NotificationLinks(ReservationId: reservation.Id, Detail: reservation.Code), cancellationToken);
         return reservation;
     }
 
@@ -89,18 +98,22 @@ public class ReservationCommandService(
     {
         var candidates = await reservationRepository.ListPendingOrConfirmedStartedBeforeAsync(command.Now,
             cancellationToken);
-        var expired = 0;
+        var expired = new List<Reservation>();
         foreach (var reservation in candidates.Where(item => item.IsOverdue(command.Now, command.GraceMinutes)))
         {
             reservation.Expire();
             await parkingContextFacade.ReleaseReservedSpotAsync(reservation.ParkingSpotId, cancellationToken);
-            expired++;
+            expired.Add(reservation);
         }
 
-        if (expired == 0) return 0;
+        if (expired.Count == 0) return 0;
         await unitOfWork.CompleteAsync(cancellationToken);
-        logger.LogInformation("{Count} overdue reservation(s) expired", expired);
-        return expired;
+        logger.LogInformation("{Count} overdue reservation(s) expired", expired.Count);
+        foreach (var reservation in expired)
+            await notificationDispatcher.NotifyProfileAsync(reservation.DriverProfileId,
+                NotificationTypes.ReservationExpired,
+                new NotificationLinks(ReservationId: reservation.Id, Detail: reservation.Code), cancellationToken);
+        return expired.Count;
     }
 
     private async Task<SpotSnapshot> ResolveSpotAsync(CreateReservationCommand command, string vehicleType,

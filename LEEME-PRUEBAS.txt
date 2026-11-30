@@ -1,6 +1,6 @@
 EASYPARK - PRUEBA AUTOMATICA DE LOS 60 ENDPOINTS
 
-1. Extrae este ZIP dentro de la carpeta backend (la que contiene EasyPark.Platform.sln).
+1. Extrae este ZIP dentro de la carpeta backend (la que contiene EasyPark.Platform.slnx).
 2. Deja Docker Desktop abierto.
 3. Con MySQL y API iniciados o apagados, abre PowerShell en backend.
 4. Ejecuta: .\scripts\Test-Todos-Endpoints-EasyPark.ps1
